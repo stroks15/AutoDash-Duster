@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AutoDash Duster</string>
+    <!-- Saludo SIN personalización, como pediste para la prueba.
+         Para personalizarlo, cambia este texto (p. ej. "Hola, Dexter")
+         o hazlo un ajuste en MainActivity. -->
+    <string name="greeting">Hola</string>
+    <string name="home_shortcut">Camino a casa</string>
+    <string name="spotify_listener_label">AutoDash — Spotify</string>
+    <string name="phone_help_title">AutoDash Duster</string>
+    <string name="phone_help_body">Esta app se ve en la pantalla del auto con Android Auto.\n\n1. Conecta el teléfono a la Duster por cable USB o inalámbrico.\n2. Abre Android Auto en el estéreo.\n3. Elige AutoDash Duster.\n\nEl tablero, la velocidad y Spotify se controlan desde la pantalla del auto. En el teléfono solo verás esta ayuda.</string>
+</resources>

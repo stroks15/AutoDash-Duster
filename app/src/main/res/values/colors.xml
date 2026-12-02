@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#0B0F1A</color>
+    <color name="surface">#141B2E</color>
+    <color name="surface_light">#1E2A45</color>
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#9AA7C2</color>
+    <color name="accent">#FF3B30</color>
+    <color name="accent_gold">#FFB020</color>
+    <color name="duster_red">#D21F2B</color>
+</resources>

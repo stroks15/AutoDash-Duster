@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AutoDash Duster — AndroidManifest
+  IMPORTANTE: esto es una app de TELÉFONO proyectada (Android Auto),
+  NO una app instalable en el estéreo. El estéreo de agencia de la
+  Duster 2025 no es Android: no se le puede instalar un APK.
+  El APK vive en el teléfono y Android Auto lo proyecta en la
+  pantalla de 8". Ver README.md.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Ubicación: velocidad por GPS + navegación "Camino a casa" -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+
+    <!-- Micrófono: asistente de voz -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Mantener el servicio vivo con la pantalla apagada -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Bluetooth: no obligatorio, útil si el auto lo usa para audio -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <!-- Obligatorio para usar NavigationTemplate (docs oficiales). -->
+    <uses-permission android:name="androidx.car.app.NAVIGATION_TEMPLATES" />
+    <uses-permission android:name="androidx.car.app.MAP_TEMPLATES" />
+
+    <!-- Visibilidad de paquetes (Android 11+): sin <queries>, el
+         sistema no deja ver si YouTube/TikTok/Facebook/ReelShort
+         están instaladas y getLaunchIntentForPackage devuelve null. -->
+    <queries>
+        <package android:name="com.google.android.youtube" />
+        <package android:name="com.zhiliaoapp.musically" />
+        <package android:name="com.facebook.katana" />
+        <package android:name="com.newleaf.app.android.victor" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
+
+    <uses-feature
+        android:name="android.hardware.type.automotive"
+        android:required="false" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AutoDash">
+
+        <!-- Pantalla del teléfono: solo ayuda / ajustes. El tablero real
+             se muestra en el auto a través de AutoDashService. -->
+        <activity
+            android:name=".phone.MainActivity"
+            android:exported="true"
+            android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- ============ ANDROID AUTO — Car App Library ============ -->
+        <service
+            android:name=".AutoDashService"
+            android:exported="true"
+            android:foregroundServiceType="location|mediaPlayback|microphone">
+            <intent-filter>
+                <action android:name="androidx.car.app.CarAppService" />
+                <!-- Categoría NAVIGATION: es la única que permite Surface
+                     (lienzo) para dibujar el tablero animado. Sin ella,
+                     Android Auto bloquea la app en movimiento. -->
+                <category android:name="androidx.car.app.category.NAVIGATION" />
+            </intent-filter>
+        </service>
+
+        <!-- Metadatos obligatorios para que Android Auto reconozca la app.
+             Sin esto, la app NO aparece en el auto aunque esté instalada. -->
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
+
+        <!-- Spotify: solo como RESPALDO para la carátula.
+             El control principal es MediaSessionManager (ver
+             SpotifyWidgetController). Este listener exige que el usuario
+             lo active a mano en Ajustes > Notificaciones > Acceso a
+             notificaciones. Sin concederlo, la app sigue funcionando,
+             solo sin carátula por esta vía. -->
+        <service
+            android:name=".media.SpotifyNotificationListener"
+            android:exported="false"
+            android:label="@string/spotify_listener_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- Servicio en primer plano: mantiene GPS + sesión de Car App
+             vivos cuando la pantalla del teléfono se apaga. No hace
+             que la app sea "independiente" del teléfono: si el teléfono
+             se apaga o se mata el proceso, la proyección se corta.
+             Eso es así por diseño de Android Auto. -->
+        <service
+            android:name=".location.LocationForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+
+        <!-- Shizuku: NO se declara nada aquí. El provider de Shizuku
+             vive en su propia librería y se comprueba en runtime
+             (ShizukuHelper). No es necesario para Android Auto. -->
+    </application>
+</manifest>
